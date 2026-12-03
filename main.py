@@ -126,19 +126,19 @@ def reveal_message(text: str) -> str:
 
 
 @route
-def index(state: State) -> Page:
+def index(state: State, choice: str = "", username: str = "") -> Page:
     return Page(state, [
         Header("Steganography Game"),
         "Find messages hidden in plain sight!",
         "Enter your player name:",
         TextBox("username", state.username),
         Button("Start New Game", "start_game"),
-        Link("How to Play", "instructions")
+        Button("How to Play", "instructions")
     ])
 
 
 @route
-def instructions(state: State) -> Page:
+def instructions(state: State, username: str = "") -> Page:
     return Page(state, [
         Header("How to Play"),
         "Each game gives you 3 Easy, 3 Medium, and 3 Hard puzzles, picked at random.",
@@ -182,10 +182,13 @@ def challenge_list(state: State) -> Page:
         "Select a challenge:",
         SelectBox("choice", options),
         Button("Open Challenge", "select_challenge"),
-        Link("My Score", "view_score"),
-        Link("Encode a Message", "encode_page"),
-        Link("Decode a Message", "decode_page"),
-        Link("Home", "index")
+        Header("Additional Features"),
+        "Create and decode your own hidden messages!",
+        Button("Encode a Message", "encode_page"),
+        Button("Decode a Message", "decode_page"),
+        Header("Navigation"),
+        Button("My Score", "view_score"),
+        Button("Home", "index")
     ])
     return Page(state, content)
 
@@ -209,8 +212,6 @@ def show_challenge(state: State) -> Page:
     ]
     if challenge.hint_used:
         content.append("Hint: " + challenge.hint)
-    elif not challenge.completed:
-        content.append(Button("Reveal Hint (half points)", "use_hint"))
     if challenge.completed:
         content.append("You have already solved this challenge!")
     else:
@@ -219,6 +220,8 @@ def show_challenge(state: State) -> Page:
             TextBox("answer"),
             Button("Submit Answer", "submit_answer")
         ])
+        if not challenge.hint_used:
+            content.append(Button("Reveal Hint (half points)", "use_hint"))
     content.append(Link("Back to Challenges", "challenge_list"))
     return Page(state, content)
 
@@ -253,7 +256,7 @@ def submit_answer(state: State, answer: str) -> Page:
 
 
 @route
-def view_score(state: State) -> Page:
+def view_score(state: State, choice: str = "", username: str = "") -> Page:
     return Page(state, [
         Header("Your Score"),
         "Player: " + state.username,
@@ -275,7 +278,7 @@ def reset_game(state: State) -> Page:
 
 
 @route
-def encode_page(state: State) -> Page:
+def encode_page(state: State, choice: str = "", username: str = "") -> Page:
     return Page(state, [
         Header("Hide Your Own Message"),
         "Enter a word or phrase. This simple encoder uses first letters of words.",
@@ -302,7 +305,7 @@ def encode_message(state: State, secret_message: str) -> Page:
 
 
 @route
-def decode_page(state: State) -> Page:
+def decode_page(state: State, choice: str = "", username: str = "") -> Page:
     return Page(state, [
         Header("Decode Your Own Text"),
         "This decoder uses the first letter of each word.",
@@ -335,5 +338,4 @@ assert_equal(len(create_challenges()), 9)
 assert_equal(calculate_points(Challenge("A", "B", "Hard", False, "", True)), 15)
 
 start_server(State("", 0, create_challenges(), 0, "", ""))
-
 
